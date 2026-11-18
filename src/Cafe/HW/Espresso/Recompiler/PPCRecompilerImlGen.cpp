@@ -2902,7 +2902,6 @@ void PPCRecompiler_DetermineBasicBlockRange(std::vector<PPCBasicBlockInfo>& basi
 
 	PPCBasicBlockInfo* curBlockInfo = &basicBlockList.emplace_back(currentAddr, entryAddresses);
 
-	uint32 basicBlockStart = currentAddr;	
 	while (currentAddr <= ppcEnd)
 	{
 		curBlockInfo->lastAddress = currentAddr;
@@ -2933,7 +2932,6 @@ void PPCRecompiler_DetermineBasicBlockRange(std::vector<PPCBasicBlockInfo>& basi
 				curBlockInfo = &basicBlockList.emplace_back(currentAddr, entryAddresses);
 			}
 		}
-
 	}
 }
 
@@ -3283,13 +3281,14 @@ bool PPCRecompiler_generateIntermediateCode(ppcImlGenContext_t& ppcImlGenContext
 	if (!PPCRecompiler_GenerateIML(ppcImlGenContext, boundaryTracker, entryAddresses))
 		return false;
 
-	// set range
-	// todo - support non-continuous functions for the range tracking?
-	ppcRecRange_t recRange;
-	recRange.ppcAddress = ppcRecFunc->ppcAddress;
-	recRange.ppcSize = ppcRecFunc->ppcSize;
-	ppcRecFunc->list_ranges.push_back(recRange);
+	// track ranges covered by this recompiled function
+	for (auto& range : boundaryTracker.GetRanges())
+	{
+		PPCRecRange recRange;
+		recRange.ppcAddress = range.startAddress;
+		recRange.ppcSize = range.length;
+		ppcRecFunc->list_ranges.push_back(recRange);
+	}
 
-	
 	return true;
 }
