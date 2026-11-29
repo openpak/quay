@@ -3,6 +3,13 @@
 Only OpenPak's changes are listed; everything else is upstream. `git log` stays the source of
 truth. Tags are `vX.Y.Z`; `v*.*.*` publishes a GitHub Release (`nightly` is a rolling pre-release).
 
+## v0.4.8 — 2026-11-29
+
+- Upstream Cemu Tier 1 bug-fix cherry-picks (all OpenPak networking, DNS profile redirection, identity, and `nn_act`/`nn_ec` hooks preserved):
+  - Network: `nsysnet` blocking `accept()` + NSSL context locking and bounds checks (`1f29e853`); `nlibcurl` rework for Wii U struct/enum accuracy (`83904818`) and `settings.xml` proxy override (`3b103161`)
+  - Title shutdown & HLE state reset: `CafeStaticVar` module-lifetime guest allocations (`bb28394c`, `a3c4d359`), closing open IPC handles and cleaning up `coreinit`/GX2/H264/HLE/queue state across title exit and relaunch (`f3f85d9e`, `5b430d65`, `0fa6cd02`, `bfb15452`, `fe5ef4bf`, `02b5f211`, `9bfdf816`, `2d600762`), `nn_sl` module registration (`c15df109`), and avoiding crash in `OSFreeToSystem` on title exit (`0df18ba8`)
+  - Graphics & CPU: Vulkan async pipeline compile race fix (`feb7c7b0`), Vulkan identity views for framebuffer attachments (`2f49c079`, Vulkan files only), Latte guard for invalid GS copy shader (`5a0430b7`), and PPCRec invalidation range tracking & `STWCX`/`FMSUB`/rotate instruction fixes (`922f6179`, `04eaa92a`)
+
 ## v0.4.7 — 2026-11-09
 
 - Network: guest DNS (`nsysnet` `gethostbyname`/`getaddrinfo`) resolves through the applied OpenPak network profile's `redirect.*` (overrides, exact names, families; `never` names stay on the host's resolver). Before, every guest lookup went to the host's DNS, so the NEX NAT check (`nncs1/nncs2.app.nintendowifi.net`) reached Nintendo's dead servers instead of OpenPak and never completed. The wiiu profile now sends `nncs2` to OpenPak's second address. Built-in fallback (no profile fetched or cached) redirects nothing, as before. prds#166
