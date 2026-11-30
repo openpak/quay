@@ -12,14 +12,13 @@
 template<typename T>
 std::vector<std::pair<uint64, uint64>> keyboard_default_mapping()
 {
+#if BOOST_OS_LINUX || BOOST_OS_BSD || BOOST_OS_WINDOWS
 #if BOOST_OS_LINUX || BOOST_OS_BSD
 	constexpr uint64 kEnter = 0xff0d, kBack = 0xff08, kLeft = 0xff51, kUp = 0xff52, kRight = 0xff53, kDown = 0xff54;
 	auto ch = [](char c) -> uint64 { return (uint64)c; }; // lowercase keysym == ASCII
 #elif BOOST_OS_WINDOWS
 	constexpr uint64 kEnter = 0x0d, kBack = 0x08, kLeft = 0x25, kUp = 0x26, kRight = 0x27, kDown = 0x28;
 	auto ch = [](char c) -> uint64 { return (uint64)(c - 'a' + 'A'); }; // VK letters are uppercase ASCII
-#else
-	return {};
 #endif
 	return {
 		// face buttons: the IJKL diamond (X up, B down, Y left, A right)
@@ -31,6 +30,9 @@ std::vector<std::pair<uint64, uint64>> keyboard_default_mapping()
 		{T::kButtonId_StickL_Up, ch('w')}, {T::kButtonId_StickL_Down, ch('s')}, {T::kButtonId_StickL_Left, ch('a')}, {T::kButtonId_StickL_Right, ch('d')},
 		{T::kButtonId_StickR_Up, ch('t')}, {T::kButtonId_StickR_Down, ch('g')}, {T::kButtonId_StickR_Left, ch('f')}, {T::kButtonId_StickR_Right, ch('h')},
 	};
+#else
+	return {};
+#endif
 }
 
 class KeyboardController : public Controller<KeyboardControllerProvider>

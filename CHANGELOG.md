@@ -3,6 +3,10 @@
 Only OpenPak's changes are listed; everything else is upstream. `git log` stays the source of
 truth. Tags are `vX.Y.Z`; `v*.*.*` publishes a GitHub Release (`nightly` is a rolling pre-release).
 
+## v0.4.9 — 2026-11-30
+
+- Build (macOS): guard `keyboard_default_mapping()` body inside `#if BOOST_OS_LINUX || BOOST_OS_BSD || BOOST_OS_WINDOWS` so macOS builds compile cleanly instead of referencing undeclared `ch`/`kEnter`/`kUp` after `#else return {}; #endif`.
+
 ## v0.4.8 — 2026-11-29
 
 - Upstream Cemu Tier 1 bug-fix cherry-picks (all OpenPak networking, DNS profile redirection, identity, and `nn_act`/`nn_ec` hooks preserved):
