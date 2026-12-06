@@ -1,11 +1,15 @@
 # Quay Emulator
 
-OpenPak's Quay Emulator.
+OpenPak's Quay Emulator — an independent firmware-first Wii U emulator fork based on Cemu,
+replacing OpenPak's retired Cemu fork.
+
+Quay is maintained by OpenPak and is not an official Cemu release. Report OpenPak Quay issues to
+[`openpak/quay`](https://github.com/openpak/quay/issues), not upstream Cemu.
 
 | | |
 | --- | --- |
 | Console | Wii U |
-| Kind | Emulator |
+| Kind | Emulator (early development track — not part of public alpha) |
 | Based on | [Cemu](https://github.com/cemu-project/Cemu) (MPL-2.0 as upstream) |
 | Licence | MPL-2.0 (as upstream), see [LICENSE.txt](LICENSE.txt) |
 
