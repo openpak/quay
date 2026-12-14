@@ -1,5 +1,19 @@
 # Evidence: quay
 
+## Mario Kart 8 on Linux, 14 December 2026
+
+The European base game and update v81 both crashed in GX2 when the title
+submitted four pixel uniform words with a null source. Quay now ignores
+that submission before writing the command header. Other uniforms follow
+the existing path.
+
+With Vulkan, update v81 and DLC v80, the game reached the v4.2 title
+screen and the online tournament search returned an empty list. With
+the single-core recompiler, the Mario Kart Stadium staff replay reached
+lap three. Online ghost downloads, uploads and completed tournament
+results remain unverified. Quay crashed on exit from Mario Kart TV in
+one test and on quitting a replay in another.
+
 ## What works today
 
 - Gate 0 (user-visible Cemu → Quay rename) has landed: `Quay` project and

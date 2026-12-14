@@ -436,6 +436,11 @@ namespace GX2
 
 	void _GX2SubmitUniformReg(uint32 offsetRegBase, uint32 aluRegisterOffset, uint32be* dataWords, uint32 sizeInU32s)
 	{
+		// Mario Kart 8 can submit a null uniform source during startup.
+		// Skip the whole packet so its header never advertises missing data.
+		if (!dataWords)
+			return;
+
 		if(aluRegisterOffset&0x8000)
 		{
 			cemuLog_logDebugOnce(LogType::Force, "_GX2SubmitUniformReg(): Unhandled loop const special case or invalid offset");
