@@ -14,6 +14,9 @@ on:
         description: "The next semantic version (minor)"
         value: ${{ jobs.calculate-version.outputs.next_version_minor }}
 
+permissions:
+  contents: read
+
 jobs:
   calculate-version:
     runs-on: ubuntu-latest
@@ -23,7 +26,7 @@ jobs:
       next_version_minor: ${{ steps.calculate_next_version.outputs.next_version_minor }}      
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Get all releases
         id: get_all_releases
@@ -45,8 +48,7 @@ jobs:
             exit 1
           fi
 
-          echo "::set-output name=tag::$ALL_TAGS"
-          # echo "tag=$ALL_TAGS" >> $GITHUB_STATE
+          echo "tag=$ALL_TAGS" >> "$GITHUB_OUTPUT"
 
       - name: Calculate next semver minor
         id: calculate_next_version
@@ -69,6 +71,6 @@ jobs:
           echo "Minor: $MINOR"
 
           echo "Next version: $NEXT_VERSION"
-          echo "::set-output name=next_version::$NEXT_VERSION"
-          echo "::set-output name=next_version_major::$MAJOR"
-          echo "::set-output name=next_version_minor::$MINOR"          
+          echo "next_version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+          echo "next_version_major=$MAJOR" >> "$GITHUB_OUTPUT"
+          echo "next_version_minor=$MINOR" >> "$GITHUB_OUTPUT"
