@@ -186,6 +186,9 @@ namespace nn::boss
 				uint32be optionValue; // +0x7C0
 				CafeString<32> largeHttpHeaderKey; // +0x7C4
 				CafeString<512> largeHttpHeaderValue; // +0x7E4
+				// Quay IPC extension in unused padding. Snapshot guest data during registration.
+				uint32be bodyAddress;
+				uint32be bodySize;
 			}rawUl; // RawUlTaskSetting
 			struct
 			{
@@ -328,6 +331,8 @@ namespace nn::boss
 		static CafeStaticVar<VTableRawUlTaskSetting, 1, 32> s_VTable;
 
 		static RawUlTaskSetting* ctor(RawUlTaskSetting* _thisptr);
+		static BossResult Initialize(RawUlTaskSetting*, const char*, const uint8*, uint64);
+		static BossResult AddLargeHttpHeader(RawUlTaskSetting*, const char*, const char*);
 		static void dtor(RawUlTaskSetting* _this, uint32 options);
 		static void InitVTable();
 	};

@@ -11,6 +11,8 @@
 
 #include "boss_service.h"
 #include "boss_common.h"
+#include "raw_upload.h"
+#include "Cafe/HW/MMU/MMU.h"
 
 #include <pugixml.hpp>
 #include <curl/curl.h>
@@ -327,8 +329,8 @@ namespace iosu::boss
 	class RegisteredTask
 	{
 	public:
-		RegisteredTask(const TaskId& taskId, const TaskSettingCore& taskSettings)
-			: m_taskId(taskId), m_taskSettings(taskSettings)
+		RegisteredTask(const TaskId& taskId, const TaskSettingCore& taskSettings, std::vector<uint8> body)
+			: m_taskId(taskId), m_taskSettings(taskSettings), m_body(std::move(body))
 		{
 			m_persistentId = iosuAct_getAccountIdOfCurrentAccount();
 		}
@@ -388,6 +390,22 @@ namespace iosu::boss
 				return BUILD_NN_RESULT(NN_RESULT_LEVEL_SUCCESS, NN_RESULT_MODULE_NN_BOSS, 0);
 			}
 			uint64 titleId = CafeSystem::GetForegroundTitleId();
+			if (m_taskSettings.taskType == TaskType::RawUlTaskSetting)
+			{
+				const auto& raw = m_taskSettings.rawUl;
+				auto bounded = [](const auto& text) {
+					return std::string_view(text.c_str(), strnlen(text.c_str(), text.Size()));
+				};
+				long status = 0;
+				if (titleId == 0x0005000010176a00ULL && ActiveSettings::GetNetworkService() == NetworkService::OpenPak)
+					status = upload::submit(bounded(m_taskSettings.url), bounded(raw.largeHttpHeaderKey),
+					                        bounded(raw.largeHttpHeaderValue), m_body);
+				_l.lock();
+				m_httpStatusCode = static_cast<sint32>(status);
+				m_taskState = TaskState::Done;
+				m_taskTurnState = status == 200 ? TaskTurnState::DoneSuccess : TaskTurnState::DoneError;
+				return RESULT_SUCCESS;
+			}
 			// construct request URL
 			std::string requestUrl;
 			if (!m_taskSettings.url.empty())
@@ -828,6 +846,7 @@ namespace iosu::boss
 		TaskId m_taskId;
 		uint32 m_persistentId;
 		TaskSettingCore m_taskSettings;
+		std::vector<uint8> m_body;
 		std::recursive_mutex m_mutex;
 		TaskState m_taskState{ TaskState::Initial };
 		TaskTurnState m_taskTurnState{ TaskTurnState::Ukn };
@@ -852,16 +871,17 @@ namespace iosu::boss
 			m_bossDaemonThread.join();
 		}
 
-		void RegisterTask(const TaskSettingCore& taskSetting)
+		bool RegisterTask(const TaskSettingCore& taskSetting, std::vector<uint8> body)
 		{
 			std::unique_lock _l(m_taskMtx);
 			if (m_registeredTasks.find(taskSetting.taskId) != m_registeredTasks.end())
 			{
 				// task already registered. Return error?
 				cemuLog_logDebug(LogType::Force, "IOSU-Boss: Task {} is already registered", taskSetting.taskId.id.c_str());
-				return;
+				return taskSetting.taskType != TaskType::RawUlTaskSetting;
 			}
-			m_registeredTasks.try_emplace(taskSetting.taskId, std::make_shared<RegisteredTask>(taskSetting.taskId, taskSetting));
+			m_registeredTasks.try_emplace(taskSetting.taskId, std::make_shared<RegisteredTask>(taskSetting.taskId, taskSetting, std::move(body)));
+			return true;
 		}
 
 		void UnregisterTask(uint32 persistentId, const TaskId& taskId)
@@ -1084,7 +1104,20 @@ namespace iosu::boss
 			if (taskSetting.persistentId == 0)
 				taskSetting.persistentId = persistentId;
 			taskSetting.taskId = taskId;
-			s_bossDaemon.RegisterTask(taskSetting);
+			std::vector<uint8> body;
+			if (taskSetting.taskType == TaskType::RawUlTaskSetting)
+			{
+				uint32 address = taskSetting.rawUl.bodyAddress;
+				uint32 size = taskSetting.rawUl.bodySize;
+				if (!size || size > upload::limit || !memory_isAddressRangeAccessible(address, size))
+					return RESULT_C0203880;
+				auto* data = memory_getPointerFromVirtualOffset(address);
+				body.assign(data, data + size);
+			}
+			if (!s_bossDaemon.RegisterTask(taskSetting, std::move(body)))
+				return RESULT_C0203880;
+			if (forImmediateRun && taskSetting.taskType == TaskType::RawUlTaskSetting)
+				s_bossDaemon.TaskRun(persistentId, taskId);
 			return RESULT_SUCCESS;
 		}
 

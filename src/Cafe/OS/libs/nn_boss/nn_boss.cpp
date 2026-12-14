@@ -1,3 +1,5 @@
+#include "Cafe/HW/MMU/MMU.h"
+#include "Cafe/IOSU/nn/boss/raw_upload.h"
 #include "Cafe/OS/common/OSCommon.h"
 #include "Cafe/OS/libs/nn_common.h"
 #include "Cafe/OS/libs/nn_client_service.h"
@@ -380,7 +382,33 @@ namespace boss
 
 	void RawUlTaskSetting::dtor(RawUlTaskSetting* _this, uint32 options)
 	{
-		cemuLog_logDebug(LogType::Force, "nn::boss::RawUlTaskSetting::dtor() is todo");
+		TaskSetting::dtor(_this, options);
+	}
+
+	BossResult RawUlTaskSetting::Initialize(RawUlTaskSetting* self, const char* url, const uint8* body, uint64 size)
+	{
+		if (!url || !body || !size || size > iosu::boss::upload::limit ||
+		    strnlen(url, self->url.Size()) == self->url.Size())
+			return resultInvalidParam;
+		auto address = memory_getVirtualOffsetFromPointer(const_cast<uint8*>(body));
+		if (!memory_isAddressRangeAccessible(address, static_cast<uint32>(size)))
+			return resultInvalidParam;
+		self->url.assign(url);
+		self->rawUl.bodyAddress = address;
+		self->rawUl.bodySize = static_cast<uint32>(size);
+		self->taskType = TaskType::RawUlTaskSetting;
+		return resultSuccess;
+	}
+
+	BossResult RawUlTaskSetting::AddLargeHttpHeader(RawUlTaskSetting* self, const char* key, const char* value)
+	{
+		auto& header = self->rawUl;
+		if (!key || !value || strnlen(key, 32) == 32 || strnlen(value, 512) == 512 ||
+		    strpbrk(key, "\r\n") || strpbrk(value, "\r\n"))
+			return resultInvalidParam;
+		header.largeHttpHeaderKey.assign(key);
+		header.largeHttpHeaderValue.assign(value);
+		return resultSuccess;
 	}
 
 	void RawUlTaskSetting::InitVTable()
@@ -1268,6 +1296,12 @@ namespace nn::boss
 			cafeExportRegisterFunc(nn::boss::NbdlTaskSetting::dtor, "nn_boss", "__dt__Q3_2nn4boss15NbdlTaskSettingFv", LogType::NN_BOSS);
 			cafeExportRegisterFunc(nn::boss::NbdlTaskSetting::Initialize, "nn_boss", "Initialize__Q3_2nn4boss15NbdlTaskSettingFPCcLT1", LogType::NN_BOSS);
 			cafeExportRegisterFunc(nn::boss::NbdlTaskSetting::SetFileName, "nn_boss", "SetFileName__Q3_2nn4boss15NbdlTaskSettingFPCc", LogType::NN_BOSS);
+
+			nn::boss::RawUlTaskSetting::InitVTable();
+			cafeExportRegisterFunc(nn::boss::RawUlTaskSetting::ctor, "nn_boss", "__ct__Q3_2nn4boss16RawUlTaskSettingFv", LogType::NN_BOSS);
+			cafeExportRegisterFunc(nn::boss::RawUlTaskSetting::dtor, "nn_boss", "__dt__Q3_2nn4boss16RawUlTaskSettingFv", LogType::NN_BOSS);
+			cafeExportRegisterFunc(nn::boss::RawUlTaskSetting::Initialize, "nn_boss", "Initialize__Q3_2nn4boss16RawUlTaskSettingFPCcPCUcL", LogType::NN_BOSS);
+			cafeExportRegisterFunc(nn::boss::RawUlTaskSetting::AddLargeHttpHeader, "nn_boss", "AddLargeHttpHeader__Q3_2nn4boss16RawUlTaskSettingFPCcT1", LogType::NN_BOSS);
 
 			// PlayReportSetting
 			nn::boss::PlayReportSetting::InitVTable();
