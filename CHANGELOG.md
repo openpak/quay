@@ -3,6 +3,10 @@
 Only OpenPak's changes are listed; everything else is upstream. `git log` stays the source of
 truth. Tags are `vX.Y.Z`; `v*.*.*` publishes a GitHub Release (`nightly` is a rolling pre-release).
 
+## v0.4.10 — 2026-12-15
+
+- Fix blank friend names and a crash when checking whether a private host is a friend. Two Linux clients joined the same Mario Kart 8 room.
+
 ## v0.4.9 — 2026-11-30
 
 - Build (macOS): guard `keyboard_default_mapping()` body inside `#if BOOST_OS_LINUX || BOOST_OS_BSD || BOOST_OS_WINDOWS` so macOS builds compile cleanly instead of referencing undeclared `ch`/`kEnter`/`kUp` after `#else return {}; #endif`.

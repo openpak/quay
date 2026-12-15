@@ -592,12 +592,13 @@ namespace nn
 				return 1;
 			if (joinFlagMask == 2)
 			{
-				// check relationship
-				uint8 relationship[1] = { 0 };
+				// Both IPC buffers must be addressable by the emulated CPU.
+				StackAllocator<uint8> relationship;
 				StackAllocator<uint32be, 1> pidList;
 				pidList = presence->gameMode.hostPid;
-				GetFriendRelationship(relationship, &pidList, 1);
-				if(relationship[0] == iosu::fpd::RELATIONSHIP_FRIEND)
+				if (GetFriendRelationship(&relationship, &pidList, 1) != 0)
+					return 0;
+				if (relationship == iosu::fpd::RELATIONSHIP_FRIEND)
 					return 1;
 				return 0;
 			}

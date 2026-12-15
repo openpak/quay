@@ -825,7 +825,7 @@ namespace iosu
 					DeclareOutputPtr(_languageList, uint8be, count, 1);
 					languageList = _languageList;
 				}
-				memset(nameList, 0, ACT_NICKNAME_SIZE * sizeof(CafeWideString<ACT_NICKNAME_SIZE>));
+				memset(nameList, 0, count * sizeof(*nameList));
 				if (g_fpd.nexFriendSession)
 				{
 					for (uint32 i = 0; i < count; i++)

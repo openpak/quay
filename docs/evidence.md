@@ -51,3 +51,26 @@ one test and on quitting a replay in another.
   run from a console or an emulated game (the launch-time profile/ceiling
   fetch does succeed: ceiling v16, wiiu profile v1), so online play is not
   promised.
+
+## Friends-only join regression check
+
+Use two distinct OpenPak test users who are Wii U friends, separate data directories
+and the same game update. For Mario Kart 8 EU, check for version 4.2 on both title
+screens. Use a list with fewer than eleven friends to exercise the screen-name
+buffer boundary. Also check a longer list when available.
+
+1. Open Online – One Player, then Friends and Rivals. Check that the last
+   friend's name matches the account. Refresh the list and check again.
+2. Create a private room on one client. On the other, select the host and
+   check that Join becomes available without a crash.
+3. Leave the room and refresh. A stale or offline host must not remain joinable.
+
+The guest supplies one 11-unit name buffer per requested friend. Clear only
+that many buffers. For friends-only presence, both the host ID and the
+relationship result must be in guest memory for the IPC call. A failed
+lookup must leave Join disabled.
+
+On 15 December 2026 two Linux Vulkan clients with eight friends each
+displayed all eight names. With the host already waiting, the joining
+client showed the checkered flag, offered Join and entered the room.
+Both screens showed both players. This check did not cover a full race.
