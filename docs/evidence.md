@@ -74,3 +74,18 @@ On 15 December 2026 two Linux Vulkan clients with eight friends each
 displayed all eight names. With the host already waiting, the joining
 client showed the checkered flag, offered Join and entered the room.
 Both screens showed both players. This check did not cover a full race.
+
+## Mario Kart 8 private race on Linux, 15 December 2026
+
+Two Quay v0.4.10 Linux Vulkan clients with the European 4.2 update
+and DLC selected Baby Park at 150cc with no items or CPU racers. Both
+reached lap seven. The host crossed the finish line. The visitor saw
+FINISH and the end-of-race message before an independent crossing could
+be confirmed. Both displayed the same results and returned to course
+selection. Both could then leave for Friends and Rivals.
+
+Reversing the host reached lap five before a disconnect. Leaving either
+kart on the grid also reproduced a communication error. Keep both
+drivers moving when testing connectivity and record wrong-way warnings.
+This check covers one race result. A full cup, repeatable finishes in
+both roles and play with other editions remain unverified.
