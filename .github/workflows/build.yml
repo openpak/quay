@@ -21,9 +21,10 @@ env:
   VCPKG_ROOT: "${{github.workspace}}/dependencies/vcpkg"
   VCPKG_BINARY_SOURCES: 'clear;nuget,GitHub,readwrite'
   VCPKG_FORCE_DOWNLOADED_BINARIES: true
-  
-permissions:
-  contents: read
+
+# Permissions are declared explicitly by each caller (contents: read in
+# build_check.yml; contents: write in openpak_release.yml and nightly.yml so
+# the "Attach to the release" steps can upload assets).
 
 jobs:
   build-ubuntu:
